@@ -1,0 +1,56 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string controller, params string[] actions) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+        actions.Contains(currentAction, StringComparer.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - كنيستي</title>
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/permissions.css" asp-append-version="true" />
+    <script src="~/js/theme.js"></script>
+</head>
+<body>
+    <div class="portal-shell">
+        <aside class="sidebar">
+            <button class="sidebar-close" type="button" data-nav-close aria-label="إغلاق القائمة">×</button>
+            <a class="brand" asp-controller="Portal" asp-action="Index">
+                <img src="~/images/keneesty-logo.png" alt="شعار كنيستي" />
+                <span><strong>كنيستي</strong><small>إدارة المنصة</small></span>
+            </a>
+            <nav aria-label="القائمة الرئيسية">
+                <a class="nav-link @Active("Portal", "Index")" asp-controller="Portal" asp-action="Index"><span>⌂</span> لوحة المعلومات</a>
+                <a class="nav-link @Active("Portal", "Users", "CreateUser", "EditUser", "ResetPassword")" asp-controller="Portal" asp-action="Users"><span>♙</span> المستخدمون</a>
+                <a class="nav-link @Active("Administration", "UserTypes", "UserTypeStatus")" asp-controller="Administration" asp-action="UserTypes"><span>♧</span> أنواع المستخدمين</a>
+                <a class="nav-link @Active("Administration", "Roles", "EditRole")" asp-controller="Administration" asp-action="Roles"><span>◇</span> الأدوار والصلاحيات</a>
+                <a class="nav-link @Active("Administration", "Assignments", "EditAssignment")" asp-controller="Administration" asp-action="Assignments"><span>⌘</span> تعيينات الأدوار</a>
+                <a class="nav-link disabled" href="#"><span>▤</span> طلبات التفعيل</a>
+                <a class="nav-link @Active("Directory", "Dioceses", "CreateDiocese", "EditDiocese", "SaveDiocese")" asp-controller="Directory" asp-action="Dioceses"><span>✚</span> الإيبارشيات</a>
+                <a class="nav-link @Active("Directory", "Churches", "CreateChurch", "EditChurch", "SaveChurch")" asp-controller="Directory" asp-action="Churches"><span>♁</span> الكنائس</a>
+                <a class="nav-link @Active("Administration", "Settings", "CreateSetting", "EditSetting", "SaveSetting")" asp-controller="Administration" asp-action="Settings"><span>⚙</span> إعدادات النظام</a>
+                <a class="nav-link @Active("Administration", "Audit")" asp-controller="Administration" asp-action="Audit"><span>≡</span> سجل التدقيق</a>
+            </nav>
+        </aside>
+        <main class="main-area">
+            <header class="topbar">
+                <div class="topbar-context"><button class="nav-toggle" type="button" data-nav-toggle aria-label="فتح قائمة الموقع" aria-expanded="false">☰</button><span class="context-label">بوابة الإدارة المركزية</span></div>
+                <div class="top-actions">
+                    <button class="theme-button" type="button" data-theme-toggle aria-label="تبديل المظهر">☾</button>
+                    <div class="profile"><span class="avatar">@((User.Identity?.Name ?? "م")[0])</span><span><strong>@User.Identity?.Name</strong><small>Super Admin</small></span></div>
+                    <form method="post" action="/account/logout"><button class="logout" type="submit">خروج</button></form>
+                </div>
+            </header>
+            <section class="content">@RenderBody()</section>
+        </main>
+        <button class="sidebar-overlay" type="button" data-nav-close aria-label="إغلاق القائمة"></button>
+    </div>
+    <script src="~/js/dynamics-grid.js" asp-append-version="true"></script>
+    <script src="~/js/smart-controls.js" asp-append-version="true"></script>
+    <script src="~/js/portal-shell.js" asp-append-version="true"></script>
+</body>
+</html>

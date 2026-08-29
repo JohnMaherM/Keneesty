@@ -1,0 +1,37 @@
+@model PortalUsersPageViewModel
+@{ ViewData["Title"] = "المستخدمون"; }
+
+<div class="page-heading compact">
+    <div><p class="eyebrow">إدارة الوصول</p><h1>مستخدمو المنصة</h1><p>الحسابات الإدارية فقط؛ موظفو المنصة غير مرتبطين بكنيسة أو إيبارشية.</p></div>
+    <a class="primary-action" asp-action="CreateUser">+ مستخدم جديد</a>
+</div>
+@if (TempData["Success"] is string success) { <div class="alert success">@success</div> }
+<form class="grid-filter dynamics-filter" method="get"><label>المستخدم<input name="displayName" value="@Model.DisplayName" placeholder="يحتوي على"/></label><label>البريد<input name="email" value="@Model.Email" placeholder="يحتوي على" dir="ltr"/></label><label>الدور<input name="role" value="@Model.Role" placeholder="يحتوي على"/></label><label>نشط<select name="active"><option value="">الكل</option><option selected="@(Model.Active==true)" value="true">نعم</option><option selected="@(Model.Active==false)" value="false">لا</option></select></label><label>مقفل<select name="locked"><option value="">الكل</option><option selected="@(Model.Locked==true)" value="true">نعم</option><option selected="@(Model.Locked==false)" value="false">لا</option></select></label><label>Super Admin<select name="superAdmin"><option value="">الكل</option><option selected="@(Model.SuperAdmin==true)" value="true">نعم</option><option selected="@(Model.SuperAdmin==false)" value="false">لا</option></select></label><button class="primary-action">تطبيق</button><a class="back-link" asp-action="Users">مسح</a></form>
+<div class="table-card">
+    <div class="table-toolbar"><strong>@Model.TotalCount مستخدم</strong><span>إدارة حسابات مستخدمي المنصة وأدوارهم وحالة الوصول.</span></div>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الأدوار</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+            <tbody>
+            @foreach (var user in Model.Items)
+            {
+                <tr>
+                    <td><div class="user-cell"><span class="avatar">@(string.IsNullOrEmpty(user.DisplayName) ? "م" : user.DisplayName[0])</span><strong>@user.DisplayName</strong></div></td>
+                    <td dir="ltr">@user.Email</td>
+                    <td><div class="role-list">@if (user.SuperAdmin) { <span>Super Admin</span> } @foreach (var role in user.Roles) { <span>@role</span> }</div></td>
+                    <td>
+                        <span class="pill @(user.Active ? "active" : "locked")">@(user.Active ? "نشط" : "معطل")</span>
+                        @if (user.Locked) { <span class="pill locked">مقفل</span> }
+                    </td>
+                    <td><div class="row-actions">
+                        <a asp-action="EditUser" asp-route-id="@user.Id">تعديل</a>
+                        <a asp-action="ResetPassword" asp-route-id="@user.Id">كلمة المرور</a>
+                        @if (user.Locked && user.Active) { <form asp-action="UnlockUser" asp-route-id="@user.Id" method="post"><button type="submit">إلغاء القفل</button></form> }
+                    </div></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="grid-pager"><a asp-action="Users" asp-route-displayName="@Model.DisplayName" asp-route-email="@Model.Email" asp-route-role="@Model.Role" asp-route-active="@Model.Active" asp-route-locked="@Model.Locked" asp-route-superAdmin="@Model.SuperAdmin" asp-route-page="@(Math.Max(1,Model.Page-1))">السابق</a><span>صفحة @Model.Page من @Math.Max(1,Model.TotalPages)</span><a asp-action="Users" asp-route-displayName="@Model.DisplayName" asp-route-email="@Model.Email" asp-route-role="@Model.Role" asp-route-active="@Model.Active" asp-route-locked="@Model.Locked" asp-route-superAdmin="@Model.SuperAdmin" asp-route-page="@(Model.Page+1)">التالي</a></div>

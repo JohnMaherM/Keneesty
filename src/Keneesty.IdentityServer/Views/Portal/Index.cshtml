@@ -1,0 +1,26 @@
+@model PortalDashboardViewModel
+@{ ViewData["Title"] = "لوحة المعلومات"; }
+
+<div class="page-heading">
+    <div><p class="eyebrow">نظرة عامة</p><h1>مرحباً بك في إدارة كنيستي</h1><p>إدارة آمنة وموحدة لمستخدمي المنصة وطلبات الكنائس وإعدادات النظام.</p></div>
+    <span class="status"><i></i> النظام يعمل بصورة طبيعية</span>
+</div>
+
+<div class="metrics">
+    <article><span>إجمالي المستخدمين</span><strong>@Model.UserCount</strong><small>مستخدم منصة مسجل</small></article>
+    <article><span>المستخدمون النشطون</span><strong>@Model.ActiveUserCount</strong><small>حساب متاح للدخول</small></article>
+    <article><span>الأدوار المعرفة</span><strong>@Model.RoleCount</strong><small>أدوار قابلة للتخصيص</small></article>
+    <article class="accent"><span>نموذج العزل</span><strong>DB</strong><small>قاعدة بيانات مستقلة لكل كنيسة</small></article>
+</div>
+
+<div class="section-title"><div><h2>وحدات الإدارة</h2><p>اختر الوحدة التي تريد إدارتها.</p></div></div>
+<div class="module-grid">
+@foreach (var module in Model.Modules)
+{
+    <a class="module-card @(module.Ready ? "" : "coming")" href="@module.Url">
+        <span class="module-icon">@module.Icon[..1].ToUpperInvariant()</span>
+        <span><strong>@module.Title</strong><small>@module.Description</small></span>
+        @if (!module.Ready) { <em>قريباً</em> } else { <b>←</b> }
+    </a>
+}
+</div>

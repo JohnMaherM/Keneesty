@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Keneesty.IdentityServer/Keneesty.IdentityServer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Keneesty.IdentityServer.Tests/Keneesty.IdentityServer.Tests.csproj" />
+  </Folder>
+</Solution>

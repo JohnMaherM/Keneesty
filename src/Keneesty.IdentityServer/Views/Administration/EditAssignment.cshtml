@@ -1,0 +1,4 @@
+@model AssignmentEditorViewModel
+@{ ViewData["Title"] = "تعديل التعيينات"; }
+<div class="page-heading"><div><p class="eyebrow">تعيين الأدوار</p><h1>@Model.DisplayName</h1></div><a class="back-link" asp-action="Assignments">العودة</a></div>
+<form class="form-card narrow" method="post"><input asp-for="UserId" type="hidden"/>@foreach(var role in Model.Roles.Where(x=>x.IsActive)){<label class="check-card"><input type="checkbox" name="RoleIds" value="@role.Id" checked="@Model.RoleIds.Contains(role.Id)"/><span><strong>@role.Name</strong><small>@role.Code</small></span></label>}<div class="form-actions"><button class="primary-action">حفظ التعيينات</button></div></form>

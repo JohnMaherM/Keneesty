@@ -1,0 +1,68 @@
+x-api-environment: &api-environment
+  ASPNETCORE_ENVIRONMENT: Development
+  Authentication__Authority: http://identity-server:8080
+  Authentication__Audience: platform-api
+
+x-service: &service
+  restart: unless-stopped
+  networks: [keneesty]
+  environment: *api-environment
+
+services:
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_SA_PASSWORD: ${KENEESTY_SQL_PASSWORD:?Set KENEESTY_SQL_PASSWORD}
+    volumes: [sql-data:/var/opt/mssql]
+    networks: [keneesty]
+
+  identity-server:
+    <<: *service
+    build:
+      context: .
+      args:
+        PROJECT_PATH: src/Keneesty.IdentityServer/Keneesty.IdentityServer.csproj
+        ASSEMBLY_NAME: Keneesty.IdentityServer
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__IdentityDatabase: Server=sql-server;Database=KeneestyIdentity;User Id=sa;Password=${KENEESTY_SQL_PASSWORD};TrustServerCertificate=True
+      BootstrapAdmin__Email: ${KENEESTY_ADMIN_EMAIL:-}
+      BootstrapAdmin__Password: ${KENEESTY_ADMIN_PASSWORD:-}
+    depends_on: [sql-server]
+    ports: ["5001:8080"]
+
+  api-gateway:
+    <<: *service
+    build:
+      context: .
+      args: { PROJECT_PATH: src/Gateway/Keneesty.ApiGateway/Keneesty.ApiGateway.csproj, ASSEMBLY_NAME: Keneesty.ApiGateway }
+    ports: ["5000:8080"]
+
+  platform-administration:
+    <<: *service
+    build: { context: ., args: { PROJECT_PATH: src/Services/PlatformAdministration/Keneesty.PlatformAdministration.Api/Keneesty.PlatformAdministration.Api.csproj, ASSEMBLY_NAME: Keneesty.PlatformAdministration.Api } }
+    environment:
+      <<: *api-environment
+      ConnectionStrings__PlatformAdministrationDatabase: Server=sql-server;Database=KeneestyPlatformAdministration;User Id=sa;Password=${KENEESTY_SQL_PASSWORD};TrustServerCertificate=True
+      BootstrapAdmin__Email: ${KENEESTY_ADMIN_EMAIL:-admin@keneesty.local}
+  church-directory:
+    <<: *service
+    build: { context: ., args: { PROJECT_PATH: src/Services/ChurchDirectory/Keneesty.ChurchDirectory.Api/Keneesty.ChurchDirectory.Api.csproj, ASSEMBLY_NAME: Keneesty.ChurchDirectory.Api } }
+  registration-requests:
+    <<: *service
+    build: { context: ., args: { PROJECT_PATH: src/Services/RegistrationRequests/Keneesty.RegistrationRequests.Api/Keneesty.RegistrationRequests.Api.csproj, ASSEMBLY_NAME: Keneesty.RegistrationRequests.Api } }
+  provisioning:
+    <<: *service
+    build: { context: ., args: { PROJECT_PATH: src/Services/Provisioning/Keneesty.Provisioning.Api/Keneesty.Provisioning.Api.csproj, ASSEMBLY_NAME: Keneesty.Provisioning.Api } }
+  notifications:
+    <<: *service
+    build: { context: ., args: { PROJECT_PATH: src/Services/Notifications/Keneesty.Notifications.Api/Keneesty.Notifications.Api.csproj, ASSEMBLY_NAME: Keneesty.Notifications.Api } }
+  audit-reporting:
+    <<: *service
+    build: { context: ., args: { PROJECT_PATH: src/Services/AuditReporting/Keneesty.AuditReporting.Api/Keneesty.AuditReporting.Api.csproj, ASSEMBLY_NAME: Keneesty.AuditReporting.Api } }
+
+networks:
+  keneesty:
+volumes:
+  sql-data:

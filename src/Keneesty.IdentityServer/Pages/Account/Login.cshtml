@@ -1,0 +1,9 @@
+@page
+@model Keneesty.IdentityServer.Pages.Account.LoginModel
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>تسجيل الدخول - كنيستي</title><link rel="stylesheet" href="~/css/auth.css"/><script src="~/js/theme.js"></script></head>
+<body><main class="auth-shell"><section class="brand-panel"><div class="brand-mark"><img src="~/images/keneesty-logo.png" alt="شعار كنيستي"/><div><h1>كنيستي</h1><p>إدارة الكنيسة • مدارس الأحد • الافتقاد</p></div></div><div class="brand-copy"><h2>منصة الإدارة المركزية</h2><p>بوابة آمنة لإدارة مستخدمي المنصة ومتابعة تسجيل الكنائس والتجهيز الفني والتفعيل.</p></div></section>
+<section class="form-panel"><div class="auth-card"><div class="card-top"><div><span class="eyebrow">KENEESTY ADMIN</span><h2>مرحباً بعودتك</h2><p class="subtitle">سجّل الدخول باستخدام حساب إدارة المنصة.</p></div><button class="theme-toggle" type="button" data-theme-toggle aria-label="تبديل المظهر">☾</button></div>
+<form method="post"><input asp-for="Input.ReturnUrl" type="hidden"/><div class="validation" asp-validation-summary="ModelOnly"></div>
+<div class="field"><label asp-for="Input.Email">البريد الإلكتروني</label><input asp-for="Input.Email" autocomplete="username" placeholder="admin@example.org"/></div>
+<div class="field"><label asp-for="Input.Password">كلمة المرور</label><input asp-for="Input.Password" autocomplete="current-password" placeholder="••••••••••••"/></div>
+<label class="remember"><input asp-for="Input.RememberLogin"/> تذكر تسجيل الدخول</label><button class="primary" type="submit">تسجيل الدخول</button></form><p class="footer-note">هذا النظام مخصص لمستخدمي إدارة المنصة المصرح لهم فقط.</p></div></section></main></body></html>

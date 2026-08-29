@@ -1,0 +1,16 @@
+@model CreatePortalUserViewModel
+@{ ViewData["Title"] = "مستخدم جديد"; }
+<div class="page-heading compact"><div><p class="eyebrow">إدارة الوصول</p><h1>إنشاء مستخدم منصة</h1><p>لن يتم عرض أو تسجيل كلمة المرور المؤقتة بعد الحفظ.</p></div><a class="back-link" asp-action="Users">العودة للمستخدمين</a></div>
+<form class="form-card" method="post">
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <div class="form-grid">
+        <div class="form-field"><label asp-for="DisplayName">الاسم المعروض</label><input asp-for="DisplayName" autocomplete="off" /><span asp-validation-for="DisplayName"></span></div>
+        <div class="form-field"><label asp-for="Email">البريد الإلكتروني</label><input asp-for="Email" autocomplete="off" dir="ltr" /><span asp-validation-for="Email"></span></div>
+        <div class="form-field full"><label asp-for="TemporaryPassword">كلمة المرور المؤقتة</label><input asp-for="TemporaryPassword" autocomplete="new-password" dir="ltr" /><small>12 حرفاً على الأقل، مع حرف كبير وصغير ورقم ورمز.</small><span asp-validation-for="TemporaryPassword"></span></div>
+    </div>
+    <fieldset><legend>الصلاحيات والأدوار</legend><label class="check-card"><input asp-for="IsSuperAdmin" /><span><strong>Super Admin</strong><small>وصول كامل لإدارة المنصة. استخدمه للعدد الأدنى من الحسابات.</small></span></label>
+        @foreach (var role in Model.AvailableRoles) { <label class="check-card"><input type="checkbox" name="SelectedRoles" value="@role" checked="@Model.SelectedRoles.Contains(role)" /><span><strong>@role</strong></span></label> }
+        @if (Model.AvailableRoles.Count == 0) { <p class="empty-note">لا توجد أدوار إضافية معرفة حالياً.</p> }
+    </fieldset>
+    <div class="form-actions"><button class="primary-action" type="submit">إنشاء المستخدم</button><a asp-action="Users">إلغاء</a></div>
+</form>

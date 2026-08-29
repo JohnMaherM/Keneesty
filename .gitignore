@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+Duende_License.key
+appsettings.*.Local.json
+TestResults/
